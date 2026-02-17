@@ -71,7 +71,16 @@ docs/           - Documentation
 - CSP headers adjusted to allow frame-ancestors for Replit preview
 - X-Frame-Options set to ALLOWALL for iframe compatibility
 
+## PDF Export System (src/lib/export/)
+- **pdf-export.ts** (~600 lines) — Premium PDF generator with Modern Institutional styling (navy #0f1729 headers, gold #d4a843 accents, card-style sections)
+- **types.ts** — ExportConfig with section toggles (includeLeaseTerms, includeNER, includeCommission), DEFAULT_BRANDING, landscape default
+- **index.ts** — exportAnalysis orchestrator, accepts optional enrichedData (yield metrics, NER, commission)
+- **ExportDialog.tsx** (src/components/export/) — Section checkboxes with descriptions, Select All/Clear All, landscape toggle, NER/Commission disabled when no data
+- **Sections**: Lease Terms Summary, Financial Summary (KPI boxes), Financial Metrics, Rent Schedule, Annual Cashflow (row-per-category with color-coded credits/debits + PSF rows), NER Analysis, Commission Breakdown
+- **Data flow**: Workspace computes enrichedData via useMemo → ExportDialog → exportAnalysis() → generatePDF()
+
 ## Recent Changes
+- 2026-02-17: Premium PDF Export — complete rewrite of pdf-export.ts with Modern Institutional styling (navy/gold), 7 toggleable sections (Lease Terms, Financial Summary, Metrics, Rent Schedule, Cashflow, NER, Commission), landscape-optimized for PowerPoint; enriched data pipeline in Workspace (yield metrics, summary stats, NER, commission); redesigned ExportDialog with section checkboxes; 194 tests passing
 - 2026-02-17: Client-ready polish — YearTable restructured to row-per-category layout (years as columns + Total column + Per RSF rows for Subtotal and Net Cash Flow); new LeaseTermsSummary component (RSF, dates, term, lease type, starting rent, escalation, abatement, TI, parking, discount rate); replaces old DealTermsSummaryCard + Lease Summary in AnalysisTab; 194 tests passing
 - 2026-02-17: UI upgrades — annualFromMonthly default view in AnalysisTab, TerminationPanel with month slider in ProposalTab (5 KPIs + milestone table), scenario driver bullets in ScenarioComparisonTable (color-coded deltas + net cashflow); 194 tests passing
 - 2026-02-17: Engine hardening — airtight unamortized balance convention (before-payment, ending_balance → cumulative-principal fallback, clamped to [0, totalToAmortize]); scenario driver explanations (compareScenarios in scenarioDrivers.ts, integrated into scenario-engine.ts ScenarioEntry); 194 tests passing
