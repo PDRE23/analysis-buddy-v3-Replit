@@ -2,7 +2,7 @@ import React from "react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { X } from "lucide-react";
-import { buildAnnualCashflow } from "@/lib/calculations/cashflow-engine";
+import { analyzeLease } from "@/lib/analysis-engine";
 import { DealTermsSummaryCard } from "@/components/analysis/DealTermsSummaryCard";
 import { YearTable } from "@/components/analysis/YearTable";
 import type { AnalysisMeta } from "@/types";
@@ -14,7 +14,8 @@ export function QuickPresentationMode({
   meta: AnalysisMeta;
   onClose: () => void;
 }) {
-  const lines = React.useMemo(() => buildAnnualCashflow(meta), [meta]);
+  const analysisResult = React.useMemo(() => analyzeLease(meta), [meta]);
+  const lines = analysisResult.monthlyEconomics?.annualFromMonthly ?? analysisResult.cashflow;
   const wrapperRef = React.useRef<HTMLDivElement>(null);
   const innerRef = React.useRef<HTMLDivElement>(null);
   const [scale, setScale] = React.useState(1);
