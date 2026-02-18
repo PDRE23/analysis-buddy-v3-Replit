@@ -81,8 +81,8 @@ export const YearTable = React.memo(function YearTable({ lines, rsf, meta, compa
   };
 
   const rows: RowDef[] = [
-    { label: "Base Rent", getValue: r => r.base_rent, getTotal: () => totals.base_rent, show: true },
-    { label: "Operating", getValue: r => r.operating, getTotal: () => totals.operating, show: true },
+    { label: "Base Rent", getValue: r => r.base_rent, getTotal: () => totals.base_rent, show: true, psfRow: { label: "Base Rent $/RSF" } },
+    { label: "Operating", getValue: r => r.operating, getTotal: () => totals.operating, show: true, psfRow: { label: "Operating $/RSF" } },
     { label: "Parking", getValue: r => r.parking || 0, getTotal: () => totals.parking, show: hasParking },
     { label: "Other Recurring", getValue: r => r.other_recurring || 0, getTotal: () => totals.other_recurring, show: hasOtherRecurring },
     {
