@@ -13,7 +13,7 @@ import { parseDateInput, parseDateOnly } from "../dateOnly";
 /** Apply CPI or fixed escalation to a base value for N periods. */
 function escalate(value: number, n: number, method: "fixed" | "cpi" = "fixed", rate = 0, cap?: number): number {
   if (n <= 0) return value;
-  const effectiveRate = cap !== undefined ? Math.min(rate, cap) : rate;
+  const effectiveRate = cap !== undefined && cap > 0 ? Math.min(rate, cap) : rate;
   const r = Math.max(0, effectiveRate);
   return value * Math.pow(1 + r, n); // CPI treated as provided rate
 }

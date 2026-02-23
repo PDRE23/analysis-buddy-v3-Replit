@@ -249,7 +249,7 @@ function buildMonthlyOperating(
 
   const escalateFixed = (base: number, yearIdx: number): number => {
     let escalated = base * Math.pow(1 + escalationValue, yearIdx);
-    if (escalationCap !== undefined) {
+    if (escalationCap !== undefined && escalationCap > 0) {
       const capped = base * Math.pow(1 + escalationCap, yearIdx);
       escalated = Math.min(escalated, capped);
     }
@@ -272,7 +272,7 @@ function buildMonthlyOperating(
         const yearsSinceStart = yearIdx - periodStartIdx;
         let basePsf = base * Math.pow(1 + period.escalation_percentage, periodStartIdx);
         let escalated = basePsf * Math.pow(1 + period.escalation_percentage, yearsSinceStart);
-        if (escalationCap !== undefined) {
+        if (escalationCap !== undefined && escalationCap > 0) {
           const capped = basePsf * Math.pow(1 + escalationCap, yearsSinceStart);
           escalated = Math.min(escalated, capped);
         }
