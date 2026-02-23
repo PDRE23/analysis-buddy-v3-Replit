@@ -306,32 +306,8 @@ export function buildAnnualCashflow(a: AnalysisMeta, normalized?: NormalizedBase
         addToIndex(idx, "operating", passthrough);
         continue;
       }
-      let baseYearOp: number;
-      if (opExEscalationType === "fixed") {
-        const value = a.operating.escalation_value ?? 0;
-        const cap = a.operating.escalation_cap;
-        baseYearOp = escalate(baseOp, Math.max(0, idx - baseYearIndex), method, value, cap);
-      } else if (opExEscalationType === "custom" && opExEscalationPeriods && opExLookup) {
-        const periodIndex = opExLookup.termYearToPeriodIndex.get(baseYearIndex);
-        if (periodIndex === undefined || opExLookup.periodFirstTermYear[periodIndex] === undefined) {
-          baseYearOp = baseOp;
-        } else {
-          const escalationRate = opExLookup.sortedPeriods[periodIndex].escalation_percentage;
-          const yearsSincePeriodStart = baseYearIndex - (opExLookup.periodFirstTermYear[periodIndex] as number);
-          const baseAtStart = opExLookup.periodBaseAtStart[periodIndex];
-          baseYearOp = baseAtStart * Math.pow(1 + escalationRate, yearsSincePeriodStart);
-          if (a.operating.escalation_cap) {
-            const maxEscalated = baseAtStart * Math.pow(1 + a.operating.escalation_cap, yearsSincePeriodStart);
-            baseYearOp = Math.min(baseYearOp, maxEscalated);
-          }
-        }
-      } else {
-        const value = a.operating.escalation_value ?? 0;
-        const cap = a.operating.escalation_cap;
-        baseYearOp = escalate(baseOp, Math.max(0, idx - baseYearIndex), method, value, cap);
-      }
-
       // FS passthrough: tenant pays opex increases above base year
+      const baseYearOp = getEscalatedOp(baseOp, baseYearIndex, opExLookup);
       const passthrough = Math.max(0, escalatedOp - baseYearOp) * rsf;
       addToIndex(idx, "operating", passthrough);
     } else {
