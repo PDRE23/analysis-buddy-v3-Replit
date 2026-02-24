@@ -267,16 +267,18 @@ export function buildAnnualCashflow(a: AnalysisMeta, normalized?: NormalizedBase
       ? buildCustomEscalationLookup(manualBase, termPeriods, opExEscalationPeriods)
       : undefined;
 
+  const roundPsf = (v: number) => Math.round(v * 100) / 100;
+
   const getEscalatedOp = (base: number, idx: number, lookup?: CustomEscalationLookup): number => {
     if (opExEscalationType === "fixed") {
       const value = a.operating.escalation_value ?? 0;
       const cap = a.operating.escalation_cap;
-      return escalate(base, idx, method, value, cap);
+      return roundPsf(escalate(base, idx, method, value, cap));
     }
     if (opExEscalationType === "custom" && opExEscalationPeriods && lookup) {
       const periodIndex = lookup.termYearToPeriodIndex.get(idx);
       if (periodIndex === undefined || lookup.periodFirstTermYear[periodIndex] === undefined) {
-        return base;
+        return roundPsf(base);
       }
       const escalationRate = lookup.sortedPeriods[periodIndex].escalation_percentage;
       const yearsSincePeriodStart = idx - (lookup.periodFirstTermYear[periodIndex] as number);
@@ -286,11 +288,11 @@ export function buildAnnualCashflow(a: AnalysisMeta, normalized?: NormalizedBase
         const maxEscalated = baseAtStart * Math.pow(1 + a.operating.escalation_cap, yearsSincePeriodStart);
         escalated = Math.min(escalated, maxEscalated);
       }
-      return escalated;
+      return roundPsf(escalated);
     }
     const value = a.operating.escalation_value ?? 0;
     const cap = a.operating.escalation_cap;
-    return escalate(base, idx, method, value, cap);
+    return roundPsf(escalate(base, idx, method, value, cap));
   };
   const escalatedOpByTermIndex: number[] = new Array(termPeriods.length).fill(baseOp);
 
