@@ -302,17 +302,17 @@ export function buildAnnualCashflow(a: AnalysisMeta, normalized?: NormalizedBase
 
     if (a.lease_type === "FS") {
       if (useManualPassThrough) {
-        const passthrough = (manualEscalated ?? 0) * rsf;
+        const passthrough = Math.round((manualEscalated ?? 0) * rsf);
         addToIndex(idx, "operating", passthrough);
         continue;
       }
       // FS passthrough: tenant pays opex increases above base year
       const baseYearOp = getEscalatedOp(baseOp, baseYearIndex, opExLookup);
-      const passthrough = Math.max(0, escalatedOp - baseYearOp) * rsf;
+      const passthrough = Math.round(Math.max(0, escalatedOp - baseYearOp) * rsf);
       addToIndex(idx, "operating", passthrough);
     } else {
       // NNN lease: tenant pays all opex
-      const passthrough = escalatedOp * rsf;
+      const passthrough = Math.round(escalatedOp * rsf);
       addToIndex(idx, "operating", passthrough);
     }
   }
