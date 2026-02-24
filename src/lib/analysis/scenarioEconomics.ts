@@ -282,9 +282,11 @@ function buildMonthlyOperating(
     return base;
   };
 
+  const roundPsf = (v: number) => Math.round(v * 100) / 100;
+
   const getEscalatedPsf = (yearIdx: number): number => {
-    if (escalationType === "custom") return escalateCustom(baseOpPsf, yearIdx);
-    return escalateFixed(baseOpPsf, yearIdx);
+    if (escalationType === "custom") return roundPsf(escalateCustom(baseOpPsf, yearIdx));
+    return roundPsf(escalateFixed(baseOpPsf, yearIdx));
   };
 
   const leaseType = scenarioInputs.lease_type ?? "FS";
@@ -299,9 +301,9 @@ function buildMonthlyOperating(
     const escalatedPsf = getEscalatedPsf(yearIdx);
     let monthlyOp: number;
     if (leaseType === "NNN") {
-      monthlyOp = (escalatedPsf * rsf) / 12;
+      monthlyOp = Math.round(escalatedPsf * rsf) / 12;
     } else {
-      monthlyOp = Math.max(0, (escalatedPsf - baseYearOpPsf) * rsf) / 12;
+      monthlyOp = Math.round(Math.max(0, escalatedPsf - baseYearOpPsf) * rsf) / 12;
     }
     result.push(monthlyOp);
   }
